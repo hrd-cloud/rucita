@@ -1,0 +1,2278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rucita — Safe-Space HR Sharing &amp; 1-on-1 Booking</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Newsreader (warm editorial serif) & Plus Jakarta Sans (clean humanist sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            linen: '#FAF8F5',
+            cream: '#F4EFEA',
+            oatBorder: '#E5DDD3',
+            sage: {
+              DEFAULT: '#2F5D50',
+              moss: '#4A6B5D',
+              soft: '#EBF2EF',
+              hover: '#24493E',
+              line: '#C4D7D0'
+            },
+            terracotta: {
+              DEFAULT: '#8C5E4D',
+              warm: '#B0745E',
+              soft: '#F7EDE9',
+              line: '#E3C6BB'
+            },
+            ink: '#2C2A29',
+            muted: '#686360'
+          },
+          fontFamily: {
+            serif: ['Newsreader', 'Georgia', 'serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', '-apple-system', 'sans-serif']
+          },
+          boxShadow: {
+            calm: '0 12px 32px -12px rgba(44, 42, 41, 0.08)',
+            card: '0 2px 10px -2px rgba(44, 42, 41, 0.05)'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF8F5;
+      color: #2C2A29;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .font-editorial {
+      font-family: 'Newsreader', Georgia, serif;
+    }
+
+    .safe-card {
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .safe-card:hover {
+      transform: translateY(-1px);
+    }
+
+    @keyframes gentleFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-gentle {
+      animation: gentleFadeIn 0.3s ease forwards;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FAF8F5;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D6CCC0;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #4A6B5D;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-sage-soft selection:text-sage">
+
+  <!-- ========================================================= -->
+  <!-- TOP HEADER: BRAND, VIEW SWITCHER & CONNECTION MANAGER     -->
+  <!-- ========================================================= -->
+  <header class="sticky top-0 z-30 bg-linen/95 backdrop-blur-md border-b border-oatBorder">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-[14px] bg-sage text-white flex items-center justify-center shadow-card shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-editorial text-xl font-medium tracking-tight text-ink">Rucita</span>
+            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-sage-soft text-sage font-semibold border border-sage-line">Safe Space</span>
+          </div>
+          <p class="hidden sm:block text-xs text-muted">Confidential 1-on-1 well-being &amp; listening sessions</p>
+        </div>
+      </div>
+
+      <!-- Primary View Switcher -->
+      <nav class="flex items-center bg-cream p-1 rounded-[16px] border border-oatBorder" aria-label="Primary Views">
+        <button
+          type="button"
+          id="navBookBtn"
+          onclick="switchView('employee')"
+          class="px-3.5 sm:px-4 py-2 rounded-[12px] text-xs sm:text-sm font-semibold transition-all cursor-pointer"
+        >
+          Book a Session
+        </button>
+        <button
+          type="button"
+          id="navWorkspaceBtn"
+          onclick="switchView('pic')"
+          class="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-[12px] text-xs sm:text-sm font-semibold transition-all cursor-pointer"
+        >
+          <span>HR Listener Workspace</span>
+          <span id="headerPendingBadge" class="px-1.5 py-0.5 text-[11px] rounded-full bg-terracotta text-white font-semibold">0</span>
+        </button>
+      </nav>
+
+      <!-- Connection Status & Settings Trigger -->
+      <div class="flex items-center gap-2">
+        <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-[14px] bg-white border border-oatBorder text-xs">
+          <span id="connStatusDot" class="w-2 h-2 rounded-full bg-terracotta"></span>
+          <span id="connStatusText" class="font-medium text-ink">Demo Mode (Local Sandbox)</span>
+        </div>
+
+        <button
+          type="button"
+          onclick="openConnectionModal()"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[14px] text-xs font-semibold bg-white hover:bg-cream text-ink border border-oatBorder shadow-card transition-colors cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5 text-sage" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span>Connect / Settings</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Connection Strip -->
+    <div class="md:hidden border-t border-oatBorder/70 bg-cream/60 px-4 py-1.5 flex items-center justify-between text-[11px]">
+      <div class="flex items-center gap-1.5">
+        <span id="connStatusDotMobile" class="w-2 h-2 rounded-full bg-terracotta"></span>
+        <span id="connStatusTextMobile" class="font-medium text-ink">Demo Mode (Local Sandbox)</span>
+      </div>
+      <button type="button" onclick="openConnectionModal()" class="text-sage font-semibold underline cursor-pointer">Change</button>
+    </div>
+
+    <!-- Live Backend Diagnostic Alert -->
+    <div id="liveAlertBanner" class="hidden bg-terracotta-soft border-t border-terracotta-line px-4 sm:px-6 py-2.5 text-xs text-ink">
+      <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+        <span id="liveAlertText" class="leading-relaxed"></span>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="switchToDemoMode()" class="px-3 py-1 rounded-lg bg-white border border-terracotta-line text-terracotta font-semibold hover:bg-linen cursor-pointer">
+            Use Demo Sandbox
+          </button>
+          <button type="button" onclick="openConnectionModal()" class="px-3 py-1 rounded-lg bg-sage text-white font-semibold hover:bg-sage-hover cursor-pointer">
+            Update /exec URL
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Floating Notification Toast -->
+  <div id="toastNotification" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-ink text-linen px-4 py-3 rounded-[16px] shadow-calm border border-white/10 text-xs sm:text-sm items-center gap-2.5 animate-gentle">
+    <span class="w-2 h-2 rounded-full bg-sage-line shrink-0"></span>
+    <span id="toastText">Saved</span>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MAIN CONTENT CONTAINER                                    -->
+  <!-- ========================================================= -->
+  <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 py-7 sm:py-10">
+
+    <!-- ======================================================= -->
+    <!-- VIEW 1: EMPLOYEE SAFE-SPACE BOOKING ("BOOK A SESSION")  -->
+    <!-- ======================================================= -->
+    <div id="employeeBookingView" class="space-y-8 animate-gentle">
+
+      <!-- Calm Hero & Privacy Commitment Cards -->
+      <section id="empHeroSection" class="max-w-3xl mx-auto text-center space-y-4">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sage-soft border border-sage-line text-sage text-xs font-semibold">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          </svg>
+          <span>Safe, Unhurried &amp; Confidential • Come as you are</span>
+        </div>
+
+        <h1 class="text-3xl sm:text-4xl font-medium text-ink leading-snug">
+          A quiet, supportive space to share what’s on your mind.
+        </h1>
+        <p class="text-sm sm:text-base text-muted leading-relaxed max-w-2xl mx-auto">
+          Schedule a dedicated 30, 45, or 60-minute 1-on-1 conversation with an HR listener. Whether you want someone to simply listen, think through options together, or explore practical next steps, you set the pace.
+        </p>
+
+        <!-- 3 Privacy Commitment Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left pt-2">
+          <div class="bg-white rounded-[18px] p-4 border border-oatBorder shadow-card">
+            <div class="flex items-center gap-2 text-xs font-bold text-sage mb-1">
+              <span class="w-2 h-2 rounded-full bg-sage"></span>
+              <span>Private Stories Stay Private</span>
+            </div>
+            <p class="text-xs text-muted leading-relaxed">
+              Your optional personal note goes <strong>only via private email</strong> to your chosen HR listener—never saved in the shared Google Sheet.
+            </p>
+          </div>
+
+          <div class="bg-white rounded-[18px] p-4 border border-oatBorder shadow-card">
+            <div class="flex items-center gap-2 text-xs font-bold text-sage mb-1">
+              <span class="w-2 h-2 rounded-full bg-sage-moss"></span>
+              <span>Metadata-Only Scheduling</span>
+            </div>
+            <p class="text-xs text-muted leading-relaxed">
+              The tracking sheet stores only basic scheduling metadata (broad topic category, duration, and status) so HR can support team well-being.
+            </p>
+          </div>
+
+          <div class="bg-white rounded-[18px] p-4 border border-oatBorder shadow-card">
+            <div class="flex items-center gap-2 text-xs font-bold text-terracotta mb-1">
+              <span class="w-2 h-2 rounded-full bg-terracotta"></span>
+              <span>Discreet Invite &amp; Breather</span>
+            </div>
+            <p class="text-xs text-muted leading-relaxed">
+              Confirmed invites use a calm title (<em>“Rucita Catch-Up”</em>) and automatically block a 15-minute buffer afterward so your listener is never rushed.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Step-by-Step Booking Form -->
+      <form id="rucitaBookingForm" onsubmit="handleBookingSubmit(event)" class="max-w-4xl mx-auto space-y-6">
+
+        <!-- Step 1: About You -->
+        <section class="bg-white rounded-[22px] p-6 sm:p-7 shadow-calm border border-oatBorder space-y-5">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-sage">Step 1 • Your Contact Info</span>
+            <h2 class="text-xl sm:text-2xl font-medium text-ink">Who should we send the confirmation to?</h2>
+            <p class="text-xs sm:text-sm text-muted mt-0.5">We’ll email your session confirmation and discreet calendar invite here.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label for="empName" class="block text-xs font-semibold text-ink mb-1.5">Your Name *</label>
+              <input
+                type="text"
+                id="empName"
+                required
+                placeholder="e.g., Maya Sari"
+                class="w-full rounded-[14px] bg-linen border border-oatBorder px-3.5 py-2.5 text-sm text-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-sage/30 focus:border-sage"
+              />
+            </div>
+
+            <div>
+              <label for="empEmail" class="block text-xs font-semibold text-ink mb-1.5">Work Email *</label>
+              <input
+                type="email"
+                id="empEmail"
+                required
+                placeholder="maya@company.com"
+                class="w-full rounded-[14px] bg-linen border border-oatBorder px-3.5 py-2.5 text-sm text-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-sage/30 focus:border-sage"
+              />
+            </div>
+
+            <div>
+              <label for="empDivision" class="block text-xs font-semibold text-ink mb-1.5">Division / Team <span class="font-normal text-muted">(Optional)</span></label>
+              <input
+                type="text"
+                id="empDivision"
+                placeholder="e.g., Product, Finance, Ops"
+                class="w-full rounded-[14px] bg-linen border border-oatBorder px-3.5 py-2.5 text-sm text-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-sage/30 focus:border-sage"
+              />
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 2: Listener Selection -->
+        <section class="bg-white rounded-[22px] p-6 sm:p-7 shadow-calm border border-oatBorder space-y-4">
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-sage">Step 2 • Choose Your Listener</span>
+              <h2 class="text-xl sm:text-2xl font-medium text-ink">Select an HR PIC or the Open Listener Pool</h2>
+            </div>
+            <span class="text-xs text-muted">Active listeners &amp; weekly capacity shown</span>
+          </div>
+
+          <div id="listenerCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            <!-- Populated dynamically by JS -->
+          </div>
+        </section>
+
+        <!-- Step 3: Topic Category, Support Style & Session Mode -->
+        <section class="bg-white rounded-[22px] p-6 sm:p-7 shadow-calm border border-oatBorder space-y-6">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-sage">Step 3 • Session Focus &amp; Comfort</span>
+            <h2 class="text-xl sm:text-2xl font-medium text-ink">What kind of support feels most helpful?</h2>
+          </div>
+
+          <!-- Topic Categories -->
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-muted mb-2.5">Topic Category</label>
+            <div id="topicCategoryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- Support Style & Session Mode -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-muted mb-2.5">Support Style</label>
+              <div id="supportStyleGrid" class="space-y-2">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-muted mb-2.5">Session Mode</label>
+              <div id="sessionModeGrid" class="space-y-2">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 4: Flexible Session Duration & Preferred Time Windows (Option A & Option B) -->
+        <section class="bg-white rounded-[22px] p-6 sm:p-7 shadow-calm border border-oatBorder space-y-6">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-sage">Step 4 • Duration &amp; Time Windows</span>
+              <h2 class="text-xl sm:text-2xl font-medium text-ink">Choose your session length &amp; preferred slots</h2>
+              <p class="text-xs sm:text-sm text-muted mt-0.5">
+                Pick a primary time window (Option A) and an optional backup (Option B) in case your listener has a calendar conflict.
+              </p>
+            </div>
+            <div class="text-xs bg-cream px-3 py-2 rounded-[14px] border border-oatBorder text-muted">
+              Slot Format: <span class="font-mono text-ink font-semibold">YYYY-MM-DD HH:mm - HH:mm</span>
+            </div>
+          </div>
+
+          <!-- Flexible Duration Selector: 30 / 45 / 60 min -->
+          <div class="bg-cream/70 rounded-[18px] p-4 border border-oatBorder">
+            <label class="block text-xs font-bold uppercase tracking-wider text-ink mb-2.5">Session Duration</label>
+            <div class="grid grid-cols-3 gap-2.5">
+              <button
+                type="button"
+                id="durBtn30"
+                onclick="selectSessionDuration(30)"
+                class="py-2.5 px-3 rounded-[14px] border text-center transition-all cursor-pointer"
+              >
+                <span class="block text-sm font-bold">30 min</span>
+                <span class="block text-[11px] opacity-80">Focused check-in</span>
+              </button>
+              <button
+                type="button"
+                id="durBtn45"
+                onclick="selectSessionDuration(45)"
+                class="py-2.5 px-3 rounded-[14px] border text-center transition-all cursor-pointer"
+              >
+                <span class="block text-sm font-bold">45 min</span>
+                <span class="block text-[11px] opacity-80">Balanced space (Default)</span>
+              </button>
+              <button
+                type="button"
+                id="durBtn60"
+                onclick="selectSessionDuration(60)"
+                class="py-2.5 px-3 rounded-[14px] border text-center transition-all cursor-pointer"
+              >
+                <span class="block text-sm font-bold">60 min</span>
+                <span class="block text-[11px] opacity-80">Deep, unhurried talk</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Option A (Required) & Option B (Optional) Date + Start Time Pickers -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- Option A -->
+            <div class="rounded-[18px] bg-linen border border-sage-line p-4 sm:p-5 space-y-3.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-sage">Option A (Primary) *</span>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sage-soft text-sage">Required</span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label for="optionADate" class="block text-[11px] font-semibold text-muted mb-1">Date</label>
+                  <input
+                    type="date"
+                    id="optionADate"
+                    required
+                    onchange="recalculateFormattedSlots()"
+                    class="w-full rounded-[12px] bg-white border border-oatBorder px-3 py-2 text-xs sm:text-sm text-ink focus:outline-none focus:ring-2 focus:ring-sage/30"
+                  />
+                </div>
+                <div>
+                  <label for="optionAStartTime" class="block text-[11px] font-semibold text-muted mb-1">Start Time</label>
+                  <input
+                    type="time"
+                    id="optionAStartTime"
+                    required
+                    step="900"
+                    onchange="recalculateFormattedSlots()"
+                    class="w-full rounded-[12px] bg-white border border-oatBorder px-3 py-2 text-xs sm:text-sm text-ink focus:outline-none focus:ring-2 focus:ring-sage/30"
+                  />
+                </div>
+              </div>
+
+              <div class="rounded-[12px] bg-white px-3 py-2 border border-oatBorder flex items-center justify-between text-xs">
+                <span class="text-muted">Calculated Window:</span>
+                <span id="optionAPreview" class="font-mono font-semibold text-sage">—</span>
+              </div>
+            </div>
+
+            <!-- Option B -->
+            <div class="rounded-[18px] bg-linen border border-oatBorder p-4 sm:p-5 space-y-3.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-terracotta">Option B (Backup)</span>
+                <button
+                  type="button"
+                  onclick="clearOptionB()"
+                  class="text-[11px] font-semibold text-muted hover:text-terracotta underline cursor-pointer"
+                >
+                  Clear backup
+                </button>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label for="optionBDate" class="block text-[11px] font-semibold text-muted mb-1">Date (Optional)</label>
+                  <input
+                    type="date"
+                    id="optionBDate"
+                    onchange="recalculateFormattedSlots()"
+                    class="w-full rounded-[12px] bg-white border border-oatBorder px-3 py-2 text-xs sm:text-sm text-ink focus:outline-none focus:ring-2 focus:ring-sage/30"
+                  />
+                </div>
+                <div>
+                  <label for="optionBStartTime" class="block text-[11px] font-semibold text-muted mb-1">Start Time</label>
+                  <input
+                    type="time"
+                    id="optionBStartTime"
+                    step="900"
+                    onchange="recalculateFormattedSlots()"
+                    class="w-full rounded-[12px] bg-white border border-oatBorder px-3 py-2 text-xs sm:text-sm text-ink focus:outline-none focus:ring-2 focus:ring-sage/30"
+                  />
+                </div>
+              </div>
+
+              <div class="rounded-[12px] bg-white px-3 py-2 border border-oatBorder flex items-center justify-between text-xs">
+                <span class="text-muted">Calculated Window:</span>
+                <span id="optionBPreview" class="font-mono font-semibold text-terracotta">Optional (not set)</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 5: Optional Private Note & Submit -->
+        <section class="bg-white rounded-[22px] p-6 sm:p-7 shadow-calm border border-oatBorder space-y-5">
+          <div class="bg-linen rounded-[18px] p-4 sm:p-5 border border-oatBorder space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label for="empPrivateNote" class="text-sm font-semibold text-ink">
+                Private Note for Your HR Listener <span class="font-normal text-muted">(Completely Optional)</span>
+              </label>
+              <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sage bg-sage-soft border border-sage-line px-2.5 py-0.5 rounded-full">
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+                Private Email Only • Never Saved in Spreadsheet
+              </span>
+            </div>
+
+            <textarea
+              id="empPrivateNote"
+              rows="3"
+              oninput="updatePrivacySummaryNote()"
+              placeholder="Share any context, boundaries, or preferences if you'd like—or leave blank and share live at your own pace."
+              class="w-full rounded-[14px] bg-white border border-oatBorder px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/65 focus:outline-none focus:ring-2 focus:ring-sage/30 focus:border-sage"
+            ></textarea>
+
+            <p id="privacyDynamicFootnote" class="text-xs text-muted leading-relaxed">
+              <!-- Updated by JS -->
+            </p>
+          </div>
+
+          <div id="bookingValidationAlert" class="hidden rounded-[14px] bg-terracotta-soft border border-terracotta-line px-4 py-3 text-xs sm:text-sm text-ink font-medium"></div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
+            <p class="text-xs text-muted">
+              No preparation needed—you can reschedule or cancel anytime if plans change.
+            </p>
+            <button
+              type="submit"
+              id="submitBookingBtn"
+              class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-[16px] bg-sage hover:bg-sage-hover text-white font-semibold text-sm shadow-card transition-all cursor-pointer"
+            >
+              <span>Request Safe-Space Session</span>
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </button>
+          </div>
+        </section>
+
+        <!-- Urgent / Immediate Support Reassurance Box -->
+        <aside class="rounded-[20px] bg-terracotta-soft/80 border border-terracotta-line p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="text-xs font-bold uppercase tracking-wider text-terracotta">Need Immediate or Urgent Support?</div>
+            <p class="text-xs sm:text-sm text-ink leading-relaxed">
+              Rucita sessions are designed for thoughtful, scheduled conversations. If you are facing an urgent safety concern or immediate crisis, please contact your Senior HR Lead directly or reach out to local emergency support right away.
+            </p>
+          </div>
+        </aside>
+      </form>
+
+      <!-- Warm Confirmation State -->
+      <section id="empConfirmationState" class="hidden max-w-2xl mx-auto bg-white rounded-[24px] p-7 sm:p-10 shadow-calm border border-sage-line text-center space-y-5 animate-gentle">
+        <div class="w-16 h-16 rounded-full bg-sage-soft text-sage flex items-center justify-center mx-auto border border-sage-line">
+          <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </div>
+
+        <div class="space-y-2">
+          <span id="confirmedSessionIdPill" class="inline-block font-mono text-xs font-bold px-3.5 py-1 rounded-full bg-cream text-ink border border-oatBorder">RUC-...</span>
+          <h2 id="confirmedHeading" class="text-2xl sm:text-3xl font-medium text-ink">Thank you for reaching out.</h2>
+          <p id="confirmedSubtext" class="text-sm text-muted leading-relaxed"></p>
+        </div>
+
+        <div id="confirmedSummaryBox" class="rounded-[18px] bg-linen border border-oatBorder p-5 text-left text-xs sm:text-sm space-y-2">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div class="rounded-[16px] bg-sage-soft/70 border border-sage-line p-4 text-left text-xs text-ink space-y-1">
+          <div class="font-bold text-sage">What happens next:</div>
+          <p class="text-muted">1. Your HR listener reviews your preferred slot(s) and confirms the best window.</p>
+          <p class="text-muted">2. You’ll receive a warm confirmation email along with a discreet calendar invite (<em>“Rucita Catch-Up”</em>).</p>
+          <p class="text-muted">3. Gentle reminders arrive 24 hours and 1 hour before your chat—no preparation required.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <button
+            type="button"
+            onclick="resetBookingFlow()"
+            class="px-5 py-2.5 rounded-[14px] bg-cream hover:bg-oatBorder text-ink font-semibold text-xs sm:text-sm transition-colors cursor-pointer"
+          >
+            Book Another Session
+          </button>
+          <button
+            type="button"
+            onclick="switchView('pic')"
+            class="px-5 py-2.5 rounded-[14px] bg-sage hover:bg-sage-hover text-white font-semibold text-xs sm:text-sm transition-colors cursor-pointer"
+          >
+            Open HR Listener Workspace →
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- ======================================================= -->
+    <!-- VIEW 2: HR PIC DASHBOARD ("HR LISTENER WORKSPACE")      -->
+    <!-- ======================================================= -->
+    <div id="picWorkspaceView" class="hidden space-y-7 animate-gentle">
+
+      <!-- Workspace Header & PIC Persona / Filter Selector -->
+      <section class="bg-white rounded-[22px] p-6 shadow-calm border border-oatBorder space-y-5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-sage">HR Listener Workspace</span>
+            <h1 class="text-2xl sm:text-3xl font-medium text-ink">Care Queues, Pool Claims &amp; Listener Capacity</h1>
+            <p class="text-xs sm:text-sm text-muted mt-1">
+              Claim open-pool requests, confirm direct sessions with a warm welcome note, or offer alternative times gently.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <label for="picFilterSelect" class="text-xs font-semibold text-muted">Viewing as / Filter:</label>
+            <select
+              id="picFilterSelect"
+              onchange="handlePicFilterChange(this.value)"
+              class="rounded-[14px] bg-linen border border-oatBorder px-3.5 py-2 text-xs sm:text-sm font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-sage/30"
+            >
+              <!-- Populated dynamically -->
+            </select>
+
+            <button
+              type="button"
+              onclick="refreshWorkspaceData()"
+              class="px-3.5 py-2 rounded-[14px] bg-cream hover:bg-oatBorder text-ink text-xs font-semibold border border-oatBorder transition-colors cursor-pointer"
+              title="Refresh data"
+            >
+              Refresh
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Stats & Anonymized Topic Pulse Bar -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 pt-4 border-t border-oatBorder">
+          <!-- 3 Stat Counters -->
+          <div class="lg:col-span-5 grid grid-cols-3 gap-2.5">
+            <div class="rounded-[16px] bg-terracotta-soft/75 border border-terracotta-line p-3.5 text-center">
+              <div id="statOpenPoolCount" class="font-editorial text-2xl font-semibold text-terracotta">0</div>
+              <div class="text-[11px] font-semibold text-ink mt-0.5">Open Pool</div>
+            </div>
+            <div class="rounded-[16px] bg-sage-soft/75 border border-sage-line p-3.5 text-center">
+              <div id="statDirectPendingCount" class="font-editorial text-2xl font-semibold text-sage">0</div>
+              <div class="text-[11px] font-semibold text-ink mt-0.5">Direct Pending</div>
+            </div>
+            <div class="rounded-[16px] bg-linen border border-oatBorder p-3.5 text-center">
+              <div id="statConfirmedCount" class="font-editorial text-2xl font-semibold text-ink">0</div>
+              <div class="text-[11px] font-semibold text-ink mt-0.5">Confirmed</div>
+            </div>
+          </div>
+
+          <!-- Anonymized Topic Pulse -->
+          <div class="lg:col-span-7 rounded-[16px] bg-linen border border-oatBorder p-3.5 sm:p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-sage">Anonymized Topic Pulse</span>
+              <span class="text-[11px] text-muted">Category counts only • Zero private stories</span>
+            </div>
+            <div id="topicPulseChips" class="flex flex-wrap gap-1.5">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Open Listener Pool Queue -->
+      <section class="bg-white rounded-[22px] p-6 shadow-calm border border-terracotta-line/80 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-terracotta">
+              <span>Open Listener Pool Queue</span>
+              <span id="openPoolPill" class="px-2 py-0.5 rounded-full bg-terracotta-soft text-terracotta border border-terracotta-line">0</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-medium text-ink mt-0.5">Unassigned Requests Ready to Claim</h2>
+            <p class="text-xs sm:text-sm text-muted">
+              Available to any active HR listener with capacity. Claiming assigns you as PIC and sends the confirmation email + calendar invite.
+            </p>
+          </div>
+        </div>
+
+        <div id="openPoolGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+
+      <!-- Direct Requests Queue -->
+      <section class="bg-white rounded-[22px] p-6 shadow-calm border border-oatBorder space-y-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-sage">Direct Requests Queue</span>
+          <h2 id="directQueueTitle" class="text-xl sm:text-2xl font-medium text-ink">Pending Direct Requests</h2>
+          <p class="text-xs sm:text-sm text-muted">
+            Confirm Option A or Option B with a personal welcome note, or propose alternative times if a conflict came up.
+          </p>
+        </div>
+
+        <div id="directQueueList" class="space-y-4">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+
+      <!-- Confirmed Sessions List -->
+      <section class="bg-white rounded-[22px] p-6 shadow-calm border border-oatBorder space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-sage">Confirmed Schedule</span>
+            <h2 class="text-xl sm:text-2xl font-medium text-ink">Confirmed Upcoming Sessions</h2>
+          </div>
+          <span class="text-xs font-medium px-3 py-1 rounded-full bg-sage-soft text-sage border border-sage-line">
+            Includes discreet invite + 15m recovery buffer
+          </span>
+        </div>
+
+        <div id="confirmedSessionsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+
+      <!-- Team & PIC Manager Panel -->
+      <section class="bg-white rounded-[22px] p-6 shadow-calm border border-oatBorder space-y-6">
+        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-oatBorder pb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-sage">Team &amp; Capacity Governance</span>
+            <h2 class="text-xl sm:text-2xl font-medium text-ink">HR Listener Roster &amp; Add New PIC</h2>
+            <p class="text-xs sm:text-sm text-muted mt-0.5">
+              Pause listeners taking a breather, adjust weekly session caps, or onboard a new HR PIC directly into <code class="bg-linen px-1.5 py-0.5 rounded">HR_PIC</code>.
+            </p>
+          </div>
+        </div>
+
+        <!-- Existing PICs Roster -->
+        <div id="picRosterList" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Add New PIC Form -->
+        <div class="rounded-[18px] bg-linen border border-oatBorder p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-editorial text-lg font-medium text-ink">Add New HR PIC</h3>
+              <p class="text-xs text-muted">
+                Calls <code class="bg-white px-1.5 py-0.5 rounded border border-oatBorder">addPic</code> in Live Mode (or updates the <code class="bg-white px-1.5 py-0.5 rounded border border-oatBorder">HR_PIC</code> tab in Demo Mode).
+              </p>
+            </div>
+            <span class="text-[11px] text-muted">Tip: Have the new PIC share their Google Calendar with the script owner.</span>
+          </div>
+
+          <form id="addPicForm" onsubmit="handleAddPicSubmit(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 text-xs">
+            <div>
+              <label for="newPicName" class="block font-semibold text-ink mb-1">Full Name *</label>
+              <input type="text" id="newPicName" required placeholder="e.g., Sinta Wijaya" class="w-full rounded-[12px] bg-white border border-oatBorder px-3 py-2 text-ink" />
+            </div>
+
+            <div>
+              <label for="newPicRole" class="block font-semibold text-ink mb-1">Role / Focus</label>
+              <input type="text" id="newPicRole" placeholder="e.g., People & Well-being Partner" class="w-full rounded-[12px] bg-white border border-oatBorder px-3 py-2 text-ink" />
+            </div>
+
+            <div>
+              <label for="newPicEmail" class="block font-semibold text-ink mb-1">Work Email *</label>
+              <input type="email" id="newPicEmail" required placeholder="sinta@company.com" class="w-full rounded-[12px] bg-white border border-oatBorder px-3 py-2 text-ink" />
+            </div>
+
+            <div>
+              <label for="newPicCalendarId" class="block font-semibold text-ink mb-1">Calendar ID <span class="font-normal text-muted">(defaults to email)</span></label>
+              <input type="text" id="newPicCalendarId" placeholder="sinta@company.com" class="w-full rounded-[12px] bg-white border border-oatBorder px-3 py-2 text-ink" />
+            </div>
+
+            <div>
+              <label for="newPicLocation" class="block font-semibold text-ink mb-1">Default Room / Meet Link</label>
+              <input type="text" id="newPicLocation" placeholder="Quiet Room A / Google Meet" class="w-full rounded-[12px] bg-white border border-oatBorder px-3 py-2 text-ink" />
+            </div>
+
+            <div>
+              <label for="newPicWeeklyCap" class="block font-semibold text-ink mb-1">Weekly Session Cap</label>
+              <input type="number" id="newPicWeeklyCap" min="1" max="20" value="4" class="w-full rounded-[12px] bg-white border border-oatBorder px-3 py-2 text-ink" />
+            </div>
+
+            <div class="sm:col-span-2 lg:col-span-3 flex flex-wrap items-center justify-between gap-3 pt-1">
+              <label class="inline-flex items-center gap-2 text-xs font-semibold text-ink cursor-pointer">
+                <input type="checkbox" id="newPicActive" checked class="rounded text-sage focus:ring-sage" />
+                <span>Active (available for direct requests &amp; Open Pool alerts)</span>
+              </label>
+
+              <button
+                type="submit"
+                id="saveNewPicBtn"
+                class="px-5 py-2.5 rounded-[14px] bg-sage hover:bg-sage-hover text-white font-semibold text-xs transition-colors cursor-pointer"
+              >
+                Save New PIC
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- FOOTER                                                    -->
+  <!-- ========================================================= -->
+  <footer class="border-t border-oatBorder bg-linen py-6 mt-10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted">
+      <p><strong class="font-editorial text-ink">Rucita</strong> — Employee Well-Being &amp; Safe-Space Sharing Platform</p>
+      <p>Privacy-first metadata logging • Personal stories stay strictly in private emails</p>
+    </div>
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 1: CONNECTION & MODE MANAGER                        -->
+  <!-- ========================================================= -->
+  <div id="connectionModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/45 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-[22px] max-w-xl w-full p-6 shadow-calm border border-oatBorder space-y-4 animate-gentle">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-sage">Backend Configuration</span>
+          <h3 class="font-editorial text-xl font-medium text-ink">Connect Google Apps Script or Use Demo Mode</h3>
+          <p class="text-xs text-muted mt-0.5">
+            Stored locally in your browser (<code class="bg-linen px-1 py-0.5 rounded">localStorage['rucita_api_url']</code>).
+          </p>
+        </div>
+        <button type="button" onclick="closeConnectionModal()" class="p-1.5 rounded-xl hover:bg-cream text-muted cursor-pointer">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+        <button
+          type="button"
+          id="btnSelectDemoMode"
+          onclick="setModalModeSelection('demo')"
+          class="p-3.5 rounded-[16px] border text-left transition-all cursor-pointer"
+        >
+          <div class="font-bold text-ink">Demo Mode (Local Sandbox)</div>
+          <div class="text-muted mt-1 leading-relaxed">Pre-populated sample PICs and sessions so you can test the entire workflow immediately.</div>
+        </button>
+
+        <button
+          type="button"
+          id="btnSelectLiveMode"
+          onclick="setModalModeSelection('live')"
+          class="p-3.5 rounded-[16px] border text-left transition-all cursor-pointer"
+        >
+          <div class="font-bold text-ink">Live Apps Script Connected</div>
+          <div class="text-muted mt-1 leading-relaxed">Reads and writes directly to your Google Sheets &amp; Calendar via your <code class="font-mono">/exec</code> URL.</div>
+        </button>
+      </div>
+
+      <div>
+        <label for="apiUrlInput" class="block text-xs font-semibold text-ink mb-1">
+          Google Apps Script Web App URL (<code class="font-mono">/exec</code>)
+        </label>
+        <input
+          type="url"
+          id="apiUrlInput"
+          placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+          class="w-full rounded-[14px] bg-linen border border-oatBorder px-3.5 py-2.5 text-xs sm:text-sm font-mono text-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-sage/30"
+        />
+        <p class="text-[11px] text-muted mt-1.5 leading-relaxed">
+          All POST requests automatically use <code class="font-mono">Content-Type: text/plain;charset=utf-8</code> to prevent CORS preflight errors with Google Apps Script.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-end gap-2.5 pt-2 border-t border-oatBorder">
+        <button type="button" onclick="closeConnectionModal()" class="px-4 py-2 rounded-[14px] bg-cream hover:bg-oatBorder text-ink text-xs font-semibold cursor-pointer">
+          Cancel
+        </button>
+        <button type="button" onclick="saveConnectionSettings()" class="px-5 py-2 rounded-[14px] bg-sage hover:bg-sage-hover text-white text-xs font-semibold cursor-pointer">
+          Save &amp; Apply
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 2: CLAIM & ACCEPT (OPEN POOL OR DIRECT REQUEST)     -->
+  <!-- ========================================================= -->
+  <div id="acceptSessionModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/45 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-[22px] max-w-lg w-full p-6 shadow-calm border border-oatBorder space-y-4 animate-gentle">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span id="acceptModalBadge" class="text-xs font-bold uppercase tracking-wider text-sage">Confirm Session</span>
+          <h3 id="acceptModalTitle" class="font-editorial text-xl font-medium text-ink">Claim &amp; Accept Request</h3>
+          <p id="acceptModalSubtitle" class="text-xs text-muted mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeAcceptModal()" class="p-1.5 rounded-xl hover:bg-cream text-muted cursor-pointer">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <form id="acceptSessionForm" onsubmit="submitAcceptOrClaim(event)" class="space-y-4 text-xs sm:text-sm">
+        <!-- Claiming PIC selector (shown when claiming from Open Pool) -->
+        <div id="claimingPicSelectWrapper">
+          <label for="claimingPicSelect" class="block text-xs font-semibold text-ink mb-1">Confirming HR PIC *</label>
+          <select id="claimingPicSelect" class="w-full rounded-[14px] bg-linen border border-oatBorder px-3.5 py-2 text-ink font-semibold">
+            <!-- Populated dynamically -->
+          </select>
+        </div>
+
+        <!-- Choose Option A or Option B -->
+        <div>
+          <label class="block text-xs font-semibold text-ink mb-1.5">Select Time Window to Confirm *</label>
+          <div id="acceptSlotChoices" class="space-y-2">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Personal Welcome Note -->
+        <div>
+          <label for="acceptPersonalNote" class="block text-xs font-semibold text-ink mb-1">
+            Warm Personal Welcome Note <span class="font-normal text-muted">(Included in confirmation email)</span>
+          </label>
+          <textarea
+            id="acceptPersonalNote"
+            rows="3"
+            class="w-full rounded-[14px] bg-linen border border-oatBorder px-3.5 py-2 text-xs sm:text-sm text-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-sage/30"
+          >Looking forward to catching up. No need to prepare anything—come as you are.</textarea>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-oatBorder">
+          <button type="button" onclick="closeAcceptModal()" class="px-4 py-2 rounded-[14px] bg-cream hover:bg-oatBorder text-ink text-xs font-semibold cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit" id="confirmAcceptBtn" class="px-5 py-2 rounded-[14px] bg-sage hover:bg-sage-hover text-white text-xs font-semibold cursor-pointer">
+            Confirm &amp; Send Calendar Invite
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 3: PROPOSE ALTERNATIVE TIMES                        -->
+  <!-- ========================================================= -->
+  <div id="proposeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/45 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-[22px] max-w-lg w-full p-6 shadow-calm border border-oatBorder space-y-4 animate-gentle">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-terracotta">Gentle Reschedule</span>
+          <h3 class="font-editorial text-xl font-medium text-ink">Propose Alternative Times</h3>
+          <p id="proposeSubtitle" class="text-xs text-muted mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeProposeModal()" class="p-1.5 rounded-xl hover:bg-cream text-muted cursor-pointer">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <form id="proposeTimesForm" onsubmit="submitProposeAlternatives(event)" class="space-y-3.5 text-xs sm:text-sm">
+        <div>
+          <label for="proposeSlot1" class="block text-xs font-semibold text-ink mb-1">Suggested Slot 1 (<code class="font-mono">YYYY-MM-DD HH:mm - HH:mm</code>) *</label>
+          <input type="text" id="proposeSlot1" required class="w-full rounded-[14px] bg-linen border border-oatBorder px-3.5 py-2 font-mono text-ink" />
+        </div>
+        <div>
+          <label for="proposeSlot2" class="block text-xs font-semibold text-ink mb-1">Suggested Slot 2 (Optional)</label>
+          <input type="text" id="proposeSlot2" class="w-full rounded-[14px] bg-linen border border-oatBorder px-3.5 py-2 font-mono text-ink" />
+        </div>
+        <div>
+          <label for="proposeMessage" class="block text-xs font-semibold text-ink mb-1">Supportive Message</label>
+          <textarea id="proposeMessage" rows="2" class="w-full rounded-[14px] bg-linen border border-oatBorder px-3.5 py-2 text-ink">I had a scheduling overlap during your first choices and want to make sure you still get dedicated, unhurried time.</textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-oatBorder">
+          <button type="button" onclick="closeProposeModal()" class="px-4 py-2 rounded-[14px] bg-cream hover:bg-oatBorder text-ink text-xs font-semibold cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit" id="submitProposeBtn" class="px-5 py-2 rounded-[14px] bg-terracotta hover:bg-terracotta-warm text-white text-xs font-semibold cursor-pointer">
+            Send Alternative Times
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT APPLICATION CONTROLLER                         -->
+  <!-- ========================================================= -->
+  <script>
+    const API_URL_STORAGE_KEY = 'rucita_api_url';
+    const API_MODE_STORAGE_KEY = 'rucita_api_mode';
+
+    const TOPIC_CATEGORIES = [
+      { id: 'Work & Workload', label: 'Work & Workload', desc: 'Capacity, priorities, or feeling stretched' },
+      { id: 'Career & Growth', label: 'Career & Growth', desc: 'Role direction, learning, or transitions' },
+      { id: 'Team Dynamics', label: 'Team Dynamics', desc: 'Collaboration, feedback, or communication' },
+      { id: 'Burnout & Stress', label: 'Burnout & Stress', desc: 'Emotional fatigue, recovery, or overwhelm' },
+      { id: 'Personal & Life Balance', label: 'Personal & Life Balance', desc: 'Life events or work-life boundaries' },
+      { id: 'General Sharing', label: 'General Sharing', desc: 'Open space—no specific label needed' }
+    ];
+
+    const SUPPORT_STYLES = [
+      { id: 'Just listen', label: 'Just listen', sub: 'An attentive, empathetic ear without jumping to fixes' },
+      { id: 'Think through options together', label: 'Think through options together', sub: 'A calm sounding board to explore perspectives' },
+      { id: 'Practical advice & next steps', label: 'Practical advice & next steps', sub: 'Actionable HR guidance, resources, or support' }
+    ];
+
+    const SESSION_MODES = [
+      { id: 'Online Video (Google Meet)', label: 'Online Video (Google Meet)', sub: 'Private video link (camera optional if preferred)' },
+      { id: 'In-Person (Quiet Room)', label: 'In-Person (Quiet Room)', sub: 'Private, comfortable room for face-to-face chat' }
+    ];
+
+    // Helper: format date offset N days from today as YYYY-MM-DD
+    function getFutureIsoDate(daysAhead) {
+      const d = new Date();
+      d.setDate(d.getDate() + daysAhead);
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    // Helper: add minutes to "HH:mm" and return "HH:mm"
+    function addMinutesToTimeStr(startTimeStr, durationMins) {
+      if (!startTimeStr || !startTimeStr.includes(':')) return '';
+      const [hStr, mStr] = startTimeStr.split(':');
+      const totalMins = Number(hStr) * 60 + Number(mStr) + Number(durationMins);
+      const endH = Math.floor((totalMins % 1440) / 60);
+      const endM = totalMins % 60;
+      return `${String(endH).padStart(2, '0')}:${String(endM).padStart(2, '0')}`;
+    }
+
+    // Helper: format "YYYY-MM-DD" + "HH:mm" + duration -> "YYYY-MM-DD HH:mm - HH:mm"
+    function buildSlotWindow(dateStr, startTimeStr, durationMins) {
+      if (!dateStr || !startTimeStr) return '';
+      const endTimeStr = addMinutesToTimeStr(startTimeStr, durationMins);
+      if (!endTimeStr) return '';
+      return `${dateStr} ${startTimeStr} - ${endTimeStr}`;
+    }
+
+    // Helper: infer duration in minutes from "YYYY-MM-DD HH:mm - HH:mm"
+    function inferDurationMinutes(slotStr) {
+      const match = String(slotStr || '').match(/(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})/);
+      if (!match) return 45;
+      const startM = Number(match[1]) * 60 + Number(match[2]);
+      const endM = Number(match[3]) * 60 + Number(match[4]);
+      const diff = endM - startM;
+      return diff > 0 ? diff : 45;
+    }
+
+    // Global State
+    const state = {
+      currentView: 'employee',
+      apiUrl: localStorage.getItem(API_URL_STORAGE_KEY) || '',
+      mode: localStorage.getItem(API_MODE_STORAGE_KEY) === 'live' && localStorage.getItem(API_URL_STORAGE_KEY)
+        ? 'live'
+        : 'demo',
+      modalSelectedMode: 'demo',
+      picFilter: 'ALL',
+      acceptModalSessionId: null,
+      proposeModalSessionId: null,
+      bookingForm: {
+        selectedPicId: 'PIC-01',
+        topicCategory: 'General Sharing',
+        supportStyle: 'Just listen',
+        sessionMode: 'Online Video (Google Meet)',
+        durationMinutes: 45,
+        optionAFormatted: '',
+        optionBFormatted: ''
+      },
+      pics: [
+        {
+          picId: 'PIC-01',
+          name: 'Nadya Putri',
+          role: 'People Partner & Well-Being Lead',
+          email: 'nadya@company.com',
+          calendarId: 'nadya@company.com',
+          locationOrMeet: 'Quiet Room B / Google Meet',
+          weeklyCap: 4,
+          weeklyConfirmedCount: 1,
+          active: true
+        },
+        {
+          picId: 'PIC-02',
+          name: 'Raka Pratama',
+          role: 'HR & Culture Partner',
+          email: 'raka@company.com',
+          calendarId: 'raka@company.com',
+          locationOrMeet: 'Cozy Corner L2 / Google Meet',
+          weeklyCap: 4,
+          weeklyConfirmedCount: 2,
+          active: true
+        },
+        {
+          picId: 'PIC-03',
+          name: 'Sinta Wijaya',
+          role: 'People Operations & Care',
+          email: 'sinta@company.com',
+          calendarId: 'sinta@company.com',
+          locationOrMeet: 'Quiet Pod 1 / Google Meet',
+          weeklyCap: 3,
+          weeklyConfirmedCount: 3,
+          active: true
+        }
+      ],
+      sessions: [
+        {
+          sessionId: 'RUC-20261201-4812',
+          employeeName: 'Bima Pratama',
+          employeeEmail: 'bima@company.com',
+          division: 'Product',
+          topicCategory: 'Burnout & Stress',
+          supportStyle: 'Just listen',
+          sessionMode: 'Online Video (Google Meet)',
+          routingType: 'OPEN_POOL',
+          assignedPicId: '',
+          assignedPicName: 'Open Listener Pool',
+          optionA: `${getFutureIsoDate(1)} 10:00 - 10:45`,
+          optionB: `${getFutureIsoDate(2)} 14:00 - 14:45`,
+          confirmedSlot: '',
+          status: 'Pending'
+        },
+        {
+          sessionId: 'RUC-20261201-5190',
+          employeeName: 'Ayu Lestari',
+          employeeEmail: 'ayu@company.com',
+          division: 'Operations',
+          topicCategory: 'Career & Growth',
+          supportStyle: 'Think through options together',
+          sessionMode: 'In-Person (Quiet Room)',
+          routingType: 'DIRECT',
+          assignedPicId: 'PIC-01',
+          assignedPicName: 'Nadya Putri',
+          optionA: `${getFutureIsoDate(1)} 13:30 - 14:30`,
+          optionB: `${getFutureIsoDate(2)} 11:00 - 12:00`,
+          confirmedSlot: '',
+          status: 'Pending'
+        },
+        {
+          sessionId: 'RUC-20261130-3094',
+          employeeName: 'Dito Nugroho',
+          employeeEmail: 'dito@company.com',
+          division: 'Design',
+          topicCategory: 'Work & Workload',
+          supportStyle: 'Practical advice & next steps',
+          sessionMode: 'Online Video (Google Meet)',
+          routingType: 'DIRECT',
+          assignedPicId: 'PIC-01',
+          assignedPicName: 'Nadya Putri',
+          optionA: `${getFutureIsoDate(3)} 15:00 - 15:45`,
+          optionB: '',
+          confirmedSlot: `${getFutureIsoDate(3)} 15:00 - 15:45`,
+          status: 'Confirmed'
+        }
+      ]
+    };
+
+    /* ========================================================= */
+    /* BACKEND API CLIENT (LIVE APPS SCRIPT + DEMO FALLBACK)     */
+    /* ========================================================= */
+
+    function updateConnectionStatusUI() {
+      const isLive = state.mode === 'live' && Boolean(state.apiUrl);
+      const dotClass = isLive ? 'w-2 h-2 rounded-full bg-sage' : 'w-2 h-2 rounded-full bg-terracotta';
+      const label = isLive ? 'Live Apps Script Connected' : 'Demo Mode (Local Sandbox)';
+
+      document.getElementById('connStatusDot').className = dotClass;
+      document.getElementById('connStatusText').textContent = label;
+      document.getElementById('connStatusDotMobile').className = dotClass;
+      document.getElementById('connStatusTextMobile').textContent = label;
+    }
+
+    function showLiveErrorBanner(msg) {
+      const banner = document.getElementById('liveAlertBanner');
+      document.getElementById('liveAlertText').textContent = msg;
+      banner.classList.remove('hidden');
+    }
+
+    function hideLiveErrorBanner() {
+      document.getElementById('liveAlertBanner').classList.add('hidden');
+    }
+
+    function switchToDemoMode() {
+      state.mode = 'demo';
+      localStorage.setItem(API_MODE_STORAGE_KEY, 'demo');
+      hideLiveErrorBanner();
+      updateConnectionStatusUI();
+      showToast('Switched to Demo Mode (Local Sandbox).');
+    }
+
+    async function postToAppsScript(payload) {
+      if (!state.apiUrl) {
+        throw new Error('No Apps Script /exec URL configured.');
+      }
+      // Use text/plain;charset=utf-8 to avoid CORS preflight with Google Apps Script
+      const response = await fetch(state.apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status} from Google Apps Script.`);
+      }
+      const json = await response.json();
+      if (!json || json.ok === false) {
+        throw new Error((json && json.error) || 'Apps Script returned an error.');
+      }
+      hideLiveErrorBanner();
+      return json.data;
+    }
+
+    async function fetchBootstrapFromLive(silent = false) {
+      if (state.mode !== 'live' || !state.apiUrl) return;
+      try {
+        const separator = state.apiUrl.includes('?') ? '&' : '?';
+        const url = `${state.apiUrl}${separator}action=bootstrap`;
+        const response = await fetch(url);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const json = await response.json();
+        if (!json || json.ok === false) throw new Error((json && json.error) || 'Bootstrap error');
+
+        hideLiveErrorBanner();
+        const data = json.data || {};
+
+        if (Array.isArray(data.pics) && data.pics.length > 0) {
+          state.pics = data.pics.map(p => ({
+            picId: p.picId,
+            name: p.name,
+            role: p.role || 'HR Listener',
+            email: p.email || '',
+            calendarId: p.calendarId || p.email || '',
+            locationOrMeet: p.locationOrMeet || 'Google Meet / Quiet Room',
+            weeklyCap: Number(p.weeklyCap || 4),
+            weeklyConfirmedCount: Number(p.weeklyConfirmedCount || 0),
+            active: Boolean(p.active)
+          }));
+        }
+
+        const mergedSessions = [];
+        (data.openPool || []).forEach(s => mergedSessions.push({ ...s, routingType: 'OPEN_POOL', status: 'Pending' }));
+        (data.directRequests || []).forEach(s => mergedSessions.push({ ...s, routingType: 'DIRECT', status: 'Pending' }));
+        (data.confirmedSessions || []).forEach(s => mergedSessions.push({ ...s, status: 'Confirmed' }));
+
+        state.sessions = mergedSessions;
+
+        // Ensure booking form has a valid default PIC selection
+        const firstActive = state.pics.find(p => p.active);
+        if (state.bookingForm.selectedPicId !== 'OPEN_POOL' && !state.pics.some(p => p.picId === state.bookingForm.selectedPicId && p.active)) {
+          state.bookingForm.selectedPicId = firstActive ? firstActive.picId : 'OPEN_POOL';
+        }
+
+        if (!silent) showToast('Synced with Live Google Apps Script.');
+        renderAll();
+      } catch (err) {
+        showLiveErrorBanner(
+          `Could not reach Live Apps Script (${err.message}). Verify your /exec URL is deployed for "Anyone" / your Workspace domain, or switch to Demo Sandbox.`
+        );
+      }
+    }
+
+    function openConnectionModal() {
+      state.modalSelectedMode = state.mode;
+      document.getElementById('apiUrlInput').value = state.apiUrl;
+      refreshConnectionModalCards();
+      document.getElementById('connectionModal').classList.remove('hidden');
+      document.getElementById('connectionModal').classList.add('flex');
+    }
+
+    function closeConnectionModal() {
+      document.getElementById('connectionModal').classList.add('hidden');
+      document.getElementById('connectionModal').classList.remove('flex');
+    }
+
+    function setModalModeSelection(mode) {
+      state.modalSelectedMode = mode;
+      refreshConnectionModalCards();
+    }
+
+    function refreshConnectionModalCards() {
+      const demoCard = document.getElementById('btnSelectDemoMode');
+      const liveCard = document.getElementById('btnSelectLiveMode');
+      demoCard.className = `p-3.5 rounded-[16px] border text-left transition-all cursor-pointer ${
+        state.modalSelectedMode === 'demo' ? 'bg-sage-soft border-sage ring-2 ring-sage/20' : 'bg-linen border-oatBorder'
+      }`;
+      liveCard.className = `p-3.5 rounded-[16px] border text-left transition-all cursor-pointer ${
+        state.modalSelectedMode === 'live' ? 'bg-sage-soft border-sage ring-2 ring-sage/20' : 'bg-linen border-oatBorder'
+      }`;
+    }
+
+    async function saveConnectionSettings() {
+      const enteredUrl = document.getElementById('apiUrlInput').value.trim();
+      state.apiUrl = enteredUrl;
+      state.mode = state.modalSelectedMode === 'live' && enteredUrl ? 'live' : 'demo';
+
+      localStorage.setItem(API_URL_STORAGE_KEY, state.apiUrl);
+      localStorage.setItem(API_MODE_STORAGE_KEY, state.mode);
+
+      updateConnectionStatusUI();
+      closeConnectionModal();
+
+      if (state.mode === 'live') {
+        await fetchBootstrapFromLive(false);
+      } else {
+        hideLiveErrorBanner();
+        showToast(state.modalSelectedMode === 'live' && !enteredUrl
+          ? 'Please enter an /exec URL first — staying in Demo Mode.'
+          : 'Saved Demo Mode (Local Sandbox).'
+        );
+      }
+    }
+
+    /* ========================================================= */
+    /* NAVIGATION & TOAST HELPERS                                */
+    /* ========================================================= */
+
+    function switchView(viewName) {
+      state.currentView = viewName;
+      const bookBtn = document.getElementById('navBookBtn');
+      const workBtn = document.getElementById('navWorkspaceBtn');
+      const empView = document.getElementById('employeeBookingView');
+      const picView = document.getElementById('picWorkspaceView');
+
+      if (viewName === 'employee') {
+        bookBtn.className = 'px-3.5 sm:px-4 py-2 rounded-[12px] text-xs sm:text-sm font-semibold bg-white text-ink shadow-card transition-all cursor-pointer';
+        workBtn.className = 'inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-[12px] text-xs sm:text-sm font-semibold text-muted hover:text-ink transition-all cursor-pointer';
+        empView.classList.remove('hidden');
+        picView.classList.add('hidden');
+        renderEmployeeBookingView();
+      } else {
+        workBtn.className = 'inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-[12px] text-xs sm:text-sm font-semibold bg-white text-ink shadow-card transition-all cursor-pointer';
+        bookBtn.className = 'px-3.5 sm:px-4 py-2 rounded-[12px] text-xs sm:text-sm font-semibold text-muted hover:text-ink transition-all cursor-pointer';
+        picView.classList.remove('hidden');
+        empView.classList.add('hidden');
+        renderPicWorkspaceView();
+      }
+      updateHeaderBadges();
+    }
+
+    function updateHeaderBadges() {
+      const pendingCount = state.sessions.filter(s => s.status === 'Pending').length;
+      document.getElementById('headerPendingBadge').textContent = pendingCount;
+    }
+
+    function showToast(message) {
+      const el = document.getElementById('toastNotification');
+      document.getElementById('toastText').textContent = message;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      clearTimeout(window._rucitaToastTimer);
+      window._rucitaToastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }, 3800);
+    }
+
+    function renderAll() {
+      updateConnectionStatusUI();
+      updateHeaderBadges();
+      renderEmployeeBookingView();
+      renderPicWorkspaceView();
+    }
+
+    /* ========================================================= */
+    /* VIEW 1: EMPLOYEE SAFE-SPACE BOOKING RENDER & LOGIC        */
+    /* ========================================================= */
+
+    function initBookingDefaults() {
+      const tomorrow = getFutureIsoDate(1);
+      const dayAfter = getFutureIsoDate(2);
+      document.getElementById('optionADate').min = getFutureIsoDate(0);
+      document.getElementById('optionBDate').min = getFutureIsoDate(0);
+      document.getElementById('optionADate').value = tomorrow;
+      document.getElementById('optionAStartTime').value = '10:00';
+      document.getElementById('optionBDate').value = dayAfter;
+      document.getElementById('optionBStartTime').value = '14:00';
+      recalculateFormattedSlots();
+    }
+
+    function renderEmployeeBookingView() {
+      renderListenerSelectionCards();
+      renderTopicCategoryCards();
+      renderSupportStyleCards();
+      renderSessionModeCards();
+      refreshDurationButtons();
+      recalculateFormattedSlots();
+      updatePrivacySummaryNote();
+    }
+
+    function renderListenerSelectionCards() {
+      const container = document.getElementById('listenerCardsGrid');
+      const isPoolSelected = state.bookingForm.selectedPicId === 'OPEN_POOL';
+
+      const openPoolCard = `
+        <button
+          type="button"
+          onclick="selectListener('OPEN_POOL')"
+          class="safe-card text-left p-4 rounded-[18px] border transition-all cursor-pointer flex flex-col justify-between ${
+            isPoolSelected
+              ? 'bg-terracotta-soft/80 border-terracotta ring-2 ring-terracotta/20'
+              : 'bg-linen/75 hover:bg-cream/60 border-oatBorder hover:border-terracotta/50'
+          }"
+        >
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-1.5">
+              <div>
+                <div class="font-semibold text-sm text-ink">Open Listener Pool (First Available HR PIC)</div>
+                <div class="text-xs text-muted">Shared with active HR listeners who have capacity</div>
+              </div>
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white text-terracotta border border-terracotta-line shrink-0">
+                Open Pool
+              </span>
+            </div>
+            <p class="text-xs text-muted leading-relaxed">
+              Ideal when you have no preference and want the earliest listener available during your chosen windows.
+            </p>
+          </div>
+          <div class="text-[11px] text-terracotta font-medium pt-2.5 mt-2.5 border-t border-oatBorder/70">
+            First listener to claim confirms your session
+          </div>
+        </button>
+      `;
+
+      const activePics = state.pics.filter(p => p.active);
+      const picCards = activePics.map(pic => {
+        const selected = state.bookingForm.selectedPicId === pic.picId;
+        const atCap = pic.weeklyConfirmedCount >= pic.weeklyCap;
+        const badgeText = atCap
+          ? `At weekly cap (${pic.weeklyConfirmedCount}/${pic.weeklyCap})`
+          : `Load: ${pic.weeklyConfirmedCount}/${pic.weeklyCap} this wk`;
+        const badgeStyle = atCap
+          ? 'bg-terracotta-soft text-terracotta border-terracotta-line'
+          : 'bg-sage-soft text-sage border-sage-line';
+
+        return `
+          <button
+            type="button"
+            onclick="selectListener('${pic.picId}')"
+            class="safe-card text-left p-4 rounded-[18px] border transition-all cursor-pointer flex flex-col justify-between ${
+              selected
+                ? 'bg-sage-soft/80 border-sage ring-2 ring-sage/20'
+                : 'bg-linen/75 hover:bg-cream/60 border-oatBorder hover:border-sage/50'
+            }"
+          >
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-1.5">
+                <div>
+                  <div class="font-semibold text-sm text-ink">${escapeHtml(pic.name)}</div>
+                  <div class="text-xs text-muted">${escapeHtml(pic.role)}</div>
+                </div>
+                <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border shrink-0 ${badgeStyle}">
+                  ${badgeText}
+                </span>
+              </div>
+              ${atCap ? `
+                <p class="text-[11px] text-terracotta leading-snug mb-1.5">
+                  ${escapeHtml(pic.name)} has reached their gentle weekly cap—you can still request them or pick Open Pool for faster availability.
+                </p>
+              ` : ''}
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-muted pt-2.5 mt-2 border-t border-oatBorder/70">
+              <span>${escapeHtml(pic.locationOrMeet)}</span>
+              <span class="font-semibold text-sage">${selected ? 'Selected' : 'Select'}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      container.innerHTML = openPoolCard + picCards;
+    }
+
+    function selectListener(picId) {
+      state.bookingForm.selectedPicId = picId;
+      renderListenerSelectionCards();
+      updatePrivacySummaryNote();
+    }
+
+    function renderTopicCategoryCards() {
+      const container = document.getElementById('topicCategoryGrid');
+      container.innerHTML = TOPIC_CATEGORIES.map(cat => {
+        const active = state.bookingForm.topicCategory === cat.id;
+        return `
+          <button
+            type="button"
+            onclick="selectTopicCategory('${cat.id}')"
+            class="text-left p-3.5 rounded-[16px] border transition-all cursor-pointer ${
+              active
+                ? 'bg-sage text-white border-sage shadow-card'
+                : 'bg-linen/80 hover:bg-cream text-ink border-oatBorder'
+            }"
+          >
+            <div class="font-semibold text-xs sm:text-sm">${escapeHtml(cat.label)}</div>
+            <div class="text-[11px] mt-0.5 ${active ? 'text-white/85' : 'text-muted'}">${escapeHtml(cat.desc)}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectTopicCategory(catId) {
+      state.bookingForm.topicCategory = catId;
+      renderTopicCategoryCards();
+      updatePrivacySummaryNote();
+    }
+
+    function renderSupportStyleCards() {
+      const container = document.getElementById('supportStyleGrid');
+      container.innerHTML = SUPPORT_STYLES.map(item => {
+        const active = state.bookingForm.supportStyle === item.id;
+        return `
+          <button
+            type="button"
+            onclick="selectSupportStyle('${item.id}')"
+            class="w-full text-left px-3.5 py-2.5 rounded-[14px] border transition-all cursor-pointer flex items-center justify-between gap-2 ${
+              active ? 'bg-sage-soft/80 border-sage text-ink' : 'bg-linen/70 hover:bg-cream border-oatBorder text-ink'
+            }"
+          >
+            <div>
+              <div class="text-xs sm:text-sm font-semibold">${escapeHtml(item.label)}</div>
+              <div class="text-[11px] text-muted">${escapeHtml(item.sub)}</div>
+            </div>
+            <span class="w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${active ? 'border-sage bg-sage' : 'border-oatBorder bg-white'}">
+              ${active ? '<span class="w-1.5 h-1.5 rounded-full bg-white"></span>' : ''}
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectSupportStyle(styleId) {
+      state.bookingForm.supportStyle = styleId;
+      renderSupportStyleCards();
+    }
+
+    function renderSessionModeCards() {
+      const container = document.getElementById('sessionModeGrid');
+      container.innerHTML = SESSION_MODES.map(mode => {
+        const active = state.bookingForm.sessionMode === mode.id;
+        return `
+          <button
+            type="button"
+            onclick="selectSessionMode('${mode.id}')"
+            class="w-full text-left px-3.5 py-2.5 rounded-[14px] border transition-all cursor-pointer flex items-center justify-between gap-2 ${
+              active ? 'bg-terracotta-soft/80 border-terracotta text-ink' : 'bg-linen/70 hover:bg-cream border-oatBorder text-ink'
+            }"
+          >
+            <div>
+              <div class="text-xs sm:text-sm font-semibold">${escapeHtml(mode.label)}</div>
+              <div class="text-[11px] text-muted">${escapeHtml(mode.sub)}</div>
+            </div>
+            <span class="w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${active ? 'border-terracotta bg-terracotta' : 'border-oatBorder bg-white'}">
+              ${active ? '<span class="w-1.5 h-1.5 rounded-full bg-white"></span>' : ''}
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectSessionMode(modeId) {
+      state.bookingForm.sessionMode = modeId;
+      renderSessionModeCards();
+    }
+
+    function selectSessionDuration(mins) {
+      state.bookingForm.durationMinutes = Number(mins);
+      refreshDurationButtons();
+      recalculateFormattedSlots();
+    }
+
+    function refreshDurationButtons() {
+      [30, 45, 60].forEach(d => {
+        const btn = document.getElementById(`durBtn${d}`);
+        const active = state.bookingForm.durationMinutes === d;
+        btn.className = `py-2.5 px-3 rounded-[14px] border text-center transition-all cursor-pointer ${
+          active
+            ? 'bg-sage text-white border-sage shadow-card'
+            : 'bg-white hover:bg-sage-soft/50 text-ink border-oatBorder'
+        }`;
+      });
+    }
+
+    function recalculateFormattedSlots() {
+      const dur = state.bookingForm.durationMinutes;
+      const dateA = document.getElementById('optionADate').value;
+      const timeA = document.getElementById('optionAStartTime').value;
+      const dateB = document.getElementById('optionBDate').value;
+      const timeB = document.getElementById('optionBStartTime').value;
+
+      const formattedA = buildSlotWindow(dateA, timeA, dur);
+      const formattedB = buildSlotWindow(dateB, timeB, dur);
+
+      state.bookingForm.optionAFormatted = formattedA;
+      state.bookingForm.optionBFormatted = formattedB;
+
+      document.getElementById('optionAPreview').textContent = formattedA || 'Select date & start time';
+      document.getElementById('optionBPreview').textContent = formattedB || 'Optional (not set)';
+    }
+
+    function clearOptionB() {
+      document.getElementById('optionBDate').value = '';
+      document.getElementById('optionBStartTime').value = '';
+      recalculateFormattedSlots();
+    }
+
+    function updatePrivacySummaryNote() {
+      const noteLen = document.getElementById('empPrivateNote').value.trim().length;
+      const isPool = state.bookingForm.selectedPicId === 'OPEN_POOL';
+      const picObj = state.pics.find(p => p.picId === state.bookingForm.selectedPicId);
+      const listenerLabel = isPool ? 'active HR listeners' : (picObj ? picObj.name : 'your chosen listener');
+
+      document.getElementById('privacyDynamicFootnote').innerHTML =
+        `Sheet metadata logged: category <strong class="text-ink">${escapeHtml(state.bookingForm.topicCategory)}</strong> (${state.bookingForm.durationMinutes} min). ` +
+        `Your private note (${noteLen > 0 ? `${noteLen} characters` : 'optional / left blank'}) is emailed exclusively to <strong class="text-sage">${escapeHtml(listenerLabel)}</strong> and never stored in Google Sheets.`;
+    }
+
+    async function handleBookingSubmit(e) {
+      e.preventDefault();
+      const alertBox = document.getElementById('bookingValidationAlert');
+      recalculateFormattedSlots();
+
+      const employeeName = document.getElementById('empName').value.trim();
+      const employeeEmail = document.getElementById('empEmail').value.trim();
+      const division = document.getElementById('empDivision').value.trim();
+      const privateNote = document.getElementById('empPrivateNote').value.trim();
+      const optionA = state.bookingForm.optionAFormatted;
+      const optionB = state.bookingForm.optionBFormatted;
+
+      if (!employeeName || !employeeEmail || !optionA) {
+        alertBox.textContent = 'Please complete your name, work email, and Option A date & start time.';
+        alertBox.classList.remove('hidden');
+        return;
+      }
+      alertBox.classList.add('hidden');
+
+      const isOpenPool = state.bookingForm.selectedPicId === 'OPEN_POOL';
+      const chosenPic = isOpenPool ? null : state.pics.find(p => p.picId === state.bookingForm.selectedPicId);
+
+      const payload = {
+        action: 'createRequest',
+        picId: state.bookingForm.selectedPicId,
+        employeeName,
+        employeeEmail,
+        division,
+        topicCategory: state.bookingForm.topicCategory,
+        supportStyle: state.bookingForm.supportStyle,
+        sessionMode: state.bookingForm.sessionMode,
+        durationMinutes: state.bookingForm.durationMinutes,
+        optionA,
+        optionB,
+        privateNote
+      };
+
+      const submitBtn = document.getElementById('submitBookingBtn');
+      submitBtn.disabled = true;
+      submitBtn.classList.add('opacity-70');
+
+      let sessionId = 'RUC-' + getFutureIsoDate(0).replaceAll('-', '') + '-' + Math.floor(1000 + Math.random() * 9000);
+
+      try {
+        if (state.mode === 'live') {
+          const data = await postToAppsScript(payload);
+          if (data && data.sessionId) sessionId = data.sessionId;
+        }
+      } catch (err) {
+        showLiveErrorBanner(`Saved in local view, but Live Apps Script POST failed (${err.message}).`);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('opacity-70');
+      }
+
+      const newSession = {
+        sessionId,
+        employeeName,
+        employeeEmail,
+        division,
+        topicCategory: state.bookingForm.topicCategory,
+        supportStyle: state.bookingForm.supportStyle,
+        sessionMode: state.bookingForm.sessionMode,
+        routingType: isOpenPool ? 'OPEN_POOL' : 'DIRECT',
+        assignedPicId: chosenPic ? chosenPic.picId : '',
+        assignedPicName: chosenPic ? chosenPic.name : 'Open Listener Pool',
+        optionA,
+        optionB,
+        confirmedSlot: '',
+        status: 'Pending'
+      };
+
+      state.sessions.unshift(newSession);
+      updateHeaderBadges();
+
+      // Switch to Calm Confirmation State
+      document.getElementById('empHeroSection').classList.add('hidden');
+      document.getElementById('rucitaBookingForm').classList.add('hidden');
+      const confCard = document.getElementById('empConfirmationState');
+      confCard.classList.remove('hidden');
+
+      document.getElementById('confirmedSessionIdPill').textContent = sessionId;
+      document.getElementById('confirmedHeading').textContent = `Thank you for reaching out, ${employeeName}.`;
+      document.getElementById('confirmedSubtext').textContent = isOpenPool
+        ? 'Your request has been shared with the Open Listener Pool so an available HR listener can claim and confirm your slot.'
+        : `Your request has been routed privately to ${chosenPic.name}.`;
+
+      document.getElementById('confirmedSummaryBox').innerHTML = `
+        <div><strong>Reference ID:</strong> <span class="font-mono">${escapeHtml(sessionId)}</span></div>
+        <div><strong>Routing:</strong> ${escapeHtml(newSession.assignedPicName)}</div>
+        <div><strong>Topic &amp; Style:</strong> ${escapeHtml(newSession.topicCategory)} • ${escapeHtml(newSession.supportStyle)}</div>
+        <div><strong>Format &amp; Length:</strong> ${escapeHtml(newSession.sessionMode)} • ${state.bookingForm.durationMinutes} minutes</div>
+        <div><strong>Option A (Primary):</strong> <span class="font-mono font-semibold text-sage">${escapeHtml(optionA)}</span></div>
+        ${optionB ? `<div><strong>Option B (Backup):</strong> <span class="font-mono font-semibold text-terracotta">${escapeHtml(optionB)}</span></div>` : ''}
+      `;
+
+      showToast('Sharing request submitted gently.');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetBookingFlow() {
+      document.getElementById('rucitaBookingForm').reset();
+      document.getElementById('empPrivateNote').value = '';
+      state.bookingForm.durationMinutes = 45;
+      initBookingDefaults();
+      document.getElementById('empConfirmationState').classList.add('hidden');
+      document.getElementById('empHeroSection').classList.remove('hidden');
+      document.getElementById('rucitaBookingForm').classList.remove('hidden');
+      renderEmployeeBookingView();
+    }
+
+    /* ========================================================= */
+    /* VIEW 2: HR PIC WORKSPACE RENDER & LOGIC                   */
+    /* ========================================================= */
+
+    function renderPicWorkspaceView() {
+      renderPicFilterDropdown();
+      renderWorkspaceStatsAndPulse();
+      renderOpenPoolQueue();
+      renderDirectRequestsQueue();
+      renderConfirmedSessionsGrid();
+      renderPicRosterList();
+    }
+
+    function renderPicFilterDropdown() {
+      const select = document.getElementById('picFilterSelect');
+      const options = [
+        `<option value="ALL" ${state.picFilter === 'ALL' ? 'selected' : ''}>All HR Listeners (Overview)</option>`,
+        ...state.pics.map(p => `
+          <option value="${p.picId}" ${state.picFilter === p.picId ? 'selected' : ''}>
+            ${escapeHtml(p.name)} (${p.picId})${p.active ? '' : ' — Paused'}
+          </option>
+        `)
+      ];
+      select.innerHTML = options.join('');
+    }
+
+    function handlePicFilterChange(value) {
+      state.picFilter = value;
+      renderPicWorkspaceView();
+    }
+
+    async function refreshWorkspaceData() {
+      if (state.mode === 'live') {
+        await fetchBootstrapFromLive(false);
+      } else {
+        renderPicWorkspaceView();
+        showToast('Workspace refreshed (Demo Mode).');
+      }
+    }
+
+    function renderWorkspaceStatsAndPulse() {
+      const openPoolCount = state.sessions.filter(s => s.status === 'Pending' && s.routingType === 'OPEN_POOL').length;
+      const directFiltered = state.sessions.filter(s =>
+        s.status === 'Pending' &&
+        s.routingType === 'DIRECT' &&
+        (state.picFilter === 'ALL' || s.assignedPicId === state.picFilter)
+      );
+      const confirmedFiltered = state.sessions.filter(s =>
+        s.status === 'Confirmed' &&
+        (state.picFilter === 'ALL' || s.assignedPicId === state.picFilter)
+      );
+
+      document.getElementById('statOpenPoolCount').textContent = openPoolCount;
+      document.getElementById('statDirectPendingCount').textContent = directFiltered.length;
+      document.getElementById('statConfirmedCount').textContent = confirmedFiltered.length;
+
+      // Anonymized Topic Pulse
+      const counts = {};
+      state.sessions.forEach(s => {
+        const cat = s.topicCategory || 'General Sharing';
+        counts[cat] = (counts[cat] || 0) + 1;
+      });
+
+      const pulseContainer = document.getElementById('topicPulseChips');
+      const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+      if (!entries.length) {
+        pulseContainer.innerHTML = `<span class="text-xs text-muted">No sessions recorded yet.</span>`;
+        return;
+      }
+
+      pulseContainer.innerHTML = entries.map(([cat, count]) => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-oatBorder text-xs">
+          <span class="font-medium text-ink">${escapeHtml(cat)}</span>
+          <span class="font-bold text-sage bg-sage-soft px-1.5 rounded-full">${count}</span>
+        </span>
+      `).join('');
+    }
+
+    function renderOpenPoolQueue() {
+      const openItems = state.sessions.filter(s => s.status === 'Pending' && s.routingType === 'OPEN_POOL');
+      document.getElementById('openPoolPill').textContent = openItems.length;
+      const grid = document.getElementById('openPoolGrid');
+
+      if (!openItems.length) {
+        grid.innerHTML = `
+          <div class="col-span-full rounded-[16px] bg-linen border border-oatBorder p-5 text-center text-xs sm:text-sm text-muted">
+            No unclaimed Open Listener Pool requests at the moment.
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = openItems.map(item => {
+        const mins = inferDurationMinutes(item.optionA);
+        return `
+          <div class="rounded-[18px] bg-linen border border-oatBorder p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-mono text-xs font-semibold text-muted">${escapeHtml(item.sessionId)}</span>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white text-ink border border-oatBorder">${mins} min</span>
+                  <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-terracotta-soft text-terracotta border border-terracotta-line">${escapeHtml(item.topicCategory)}</span>
+                </div>
+              </div>
+
+              <div>
+                <div class="font-semibold text-base text-ink">
+                  ${escapeHtml(item.employeeName)} ${item.division ? `<span class="text-xs font-normal text-muted">• ${escapeHtml(item.division)}</span>` : ''}
+                </div>
+                <div class="text-xs text-muted mt-0.5">${escapeHtml(item.supportStyle)} • ${escapeHtml(item.sessionMode)}</div>
+              </div>
+
+              <div class="rounded-[14px] bg-white border border-oatBorder p-3 text-xs space-y-1">
+                <div><strong class="text-sage">Option A:</strong> <span class="font-mono text-ink">${escapeHtml(item.optionA)}</span></div>
+                ${item.optionB ? `<div><strong class="text-terracotta">Option B:</strong> <span class="font-mono text-ink">${escapeHtml(item.optionB)}</span></div>` : ''}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onclick="openAcceptModal('${item.sessionId}', true)"
+              class="w-full py-2.5 px-4 rounded-[14px] bg-sage hover:bg-sage-hover text-white font-semibold text-xs transition-colors cursor-pointer"
+            >
+              Claim &amp; Accept
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderDirectRequestsQueue() {
+      const selectedPicObj = state.pics.find(p => p.picId === state.picFilter);
+      document.getElementById('directQueueTitle').textContent = selectedPicObj
+        ? `Pending Direct Requests for ${selectedPicObj.name}`
+        : 'Pending Direct Requests (All HR Listeners)';
+
+      const items = state.sessions.filter(s =>
+        s.status === 'Pending' &&
+        s.routingType === 'DIRECT' &&
+        (state.picFilter === 'ALL' || s.assignedPicId === state.picFilter)
+      );
+
+      const container = document.getElementById('directQueueList');
+      if (!items.length) {
+        container.innerHTML = `
+          <div class="rounded-[16px] bg-linen border border-oatBorder p-5 text-center text-xs sm:text-sm text-muted">
+            No pending direct requests in this view.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = items.map(item => {
+        const mins = inferDurationMinutes(item.optionA);
+        return `
+          <div class="rounded-[18px] bg-linen border border-oatBorder p-5 space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-mono text-xs font-semibold text-muted">${escapeHtml(item.sessionId)}</span>
+                  <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-sage-soft text-sage border border-sage-line">${escapeHtml(item.topicCategory)}</span>
+                  <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-white text-ink border border-oatBorder">${mins} min</span>
+                </div>
+                <h3 class="font-semibold text-base text-ink mt-1.5">
+                  ${escapeHtml(item.employeeName)}
+                  ${item.employeeEmail ? `<span class="text-xs font-normal text-muted">(${escapeHtml(item.employeeEmail)})</span>` : ''}
+                  ${item.division ? `<span class="text-xs font-normal text-muted">• ${escapeHtml(item.division)}</span>` : ''}
+                </h3>
+                <p class="text-xs text-muted mt-0.5">
+                  Requested Listener: <strong class="text-ink">${escapeHtml(item.assignedPicName)}</strong> • ${escapeHtml(item.supportStyle)} • ${escapeHtml(item.sessionMode)}
+                </p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div class="rounded-[14px] bg-white border border-oatBorder p-3">
+                <span class="text-[11px] font-bold uppercase text-sage block">Option A (Primary)</span>
+                <span class="font-mono font-semibold text-ink">${escapeHtml(item.optionA)}</span>
+              </div>
+              <div class="rounded-[14px] bg-white border border-oatBorder p-3">
+                <span class="text-[11px] font-bold uppercase text-terracotta block">Option B (Backup)</span>
+                <span class="font-mono font-semibold text-ink">${escapeHtml(item.optionB || 'Not provided')}</span>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5 pt-2 border-t border-oatBorder/70">
+              <button
+                type="button"
+                onclick="openAcceptModal('${item.sessionId}', false)"
+                class="px-4 py-2 rounded-[12px] bg-sage hover:bg-sage-hover text-white text-xs font-semibold transition-colors cursor-pointer"
+              >
+                Accept Slot &amp; Send Note
+              </button>
+              <button
+                type="button"
+                onclick="openProposeModal('${item.sessionId}')"
+                class="px-4 py-2 rounded-[12px] bg-white hover:bg-terracotta-soft text-terracotta border border-terracotta-line text-xs font-semibold transition-colors cursor-pointer"
+              >
+                Propose Alternative Times
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderConfirmedSessionsGrid() {
+      const items = state.sessions.filter(s =>
+        s.status === 'Confirmed' &&
+        (state.picFilter === 'ALL' || s.assignedPicId === state.picFilter)
+      );
+      const grid = document.getElementById('confirmedSessionsGrid');
+
+      if (!items.length) {
+        grid.innerHTML = `
+          <div class="col-span-full rounded-[16px] bg-linen border border-oatBorder p-5 text-center text-xs sm:text-sm text-muted">
+            No confirmed sessions yet.
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = items.map(item => `
+        <div class="rounded-[16px] bg-linen border border-oatBorder p-4 space-y-2 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-semibold text-sm text-ink">${escapeHtml(item.employeeName)} &amp; ${escapeHtml(item.assignedPicName)}</span>
+            <span class="font-mono text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sage-soft text-sage border border-sage-line">
+              ${escapeHtml(item.confirmedSlot)}
+            </span>
+          </div>
+          <div class="text-muted">
+            ${escapeHtml(item.topicCategory)} • ${escapeHtml(item.sessionMode)}
+          </div>
+          <div class="pt-1 flex flex-wrap items-center gap-1.5">
+            <span class="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-md bg-white border border-oatBorder text-ink">
+              Discreet Calendar Invite Sent
+            </span>
+            <span class="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-md bg-sage-soft text-sage">
+              +15m Recovery Buffer
+            </span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /* ========================================================= */
+    /* CLAIM / ACCEPT & PROPOSE ALTERNATIVE MODALS               */
+    /* ========================================================= */
+
+    function openAcceptModal(sessionId, isOpenPoolClaim) {
+      const session = state.sessions.find(s => s.sessionId === sessionId);
+      if (!session) return;
+      state.acceptModalSessionId = sessionId;
+
+      document.getElementById('acceptModalBadge').textContent = isOpenPoolClaim ? 'Open Pool Claim' : 'Direct Confirmation';
+      document.getElementById('acceptModalTitle').textContent = isOpenPoolClaim
+        ? `Claim & Accept — ${session.employeeName}`
+        : `Accept Session — ${session.employeeName}`;
+      document.getElementById('acceptModalSubtitle').textContent = `${session.topicCategory} • ${session.sessionMode}`;
+
+      const picSelectWrapper = document.getElementById('claimingPicSelectWrapper');
+      const picSelect = document.getElementById('claimingPicSelect');
+      const activePics = state.pics.filter(p => p.active);
+
+      if (isOpenPoolClaim) {
+        picSelectWrapper.classList.remove('hidden');
+        const defaultClaimer = state.picFilter !== 'ALL' ? state.picFilter : (activePics[0]?.picId || state.pics[0]?.picId);
+        picSelect.innerHTML = (activePics.length ? activePics : state.pics).map(p => `
+          <option value="${p.picId}" ${p.picId === defaultClaimer ? 'selected' : ''}>
+            ${escapeHtml(p.name)} (${p.weeklyConfirmedCount}/${p.weeklyCap} this wk)
+          </option>
+        `).join('');
+      } else {
+        picSelectWrapper.classList.add('hidden');
+      }
+
+      const slots = [
+        { label: 'Option A (Primary)', value: session.optionA },
+        ...(session.optionB ? [{ label: 'Option B (Backup)', value: session.optionB }] : [])
+      ];
+
+      document.getElementById('acceptSlotChoices').innerHTML = slots.map((s, idx) => `
+        <label class="flex items-center justify-between gap-3 p-3 rounded-[14px] bg-linen border border-oatBorder cursor-pointer hover:border-sage">
+          <div class="flex items-center gap-2.5">
+            <input type="radio" name="chosenSlotRadio" value="${escapeHtml(s.value)}" ${idx === 0 ? 'checked' : ''} class="text-sage focus:ring-sage" />
+            <div>
+              <span class="block text-[11px] font-bold uppercase text-muted">${s.label}</span>
+              <span class="font-mono text-xs sm:text-sm font-semibold text-ink">${escapeHtml(s.value)}</span>
+            </div>
+          </div>
+        </label>
+      `).join('');
+
+      document.getElementById('acceptPersonalNote').value = 'Looking forward to catching up. No need to prepare anything—come as you are.';
+      document.getElementById('acceptSessionModal').classList.remove('hidden');
+      document.getElementById('acceptSessionModal').classList.add('flex');
+    }
+
+    function closeAcceptModal() {
+      state.acceptModalSessionId = null;
+      document.getElementById('acceptSessionModal').classList.add('hidden');
+      document.getElementById('acceptSessionModal').classList.remove('flex');
+    }
+
+    async function submitAcceptOrClaim(e) {
+      e.preventDefault();
+      const session = state.sessions.find(s => s.sessionId === state.acceptModalSessionId);
+      if (!session) return;
+
+      const selectedRadio = document.querySelector('input[name="chosenSlotRadio"]:checked');
+      const chosenSlot = selectedRadio ? selectedRadio.value : session.optionA;
+      const personalNote = document.getElementById('acceptPersonalNote').value.trim();
+      const isOpenPool = session.routingType === 'OPEN_POOL';
+
+      const claimingPicId = isOpenPool
+        ? document.getElementById('claimingPicSelect').value
+        : session.assignedPicId;
+      const picObj = state.pics.find(p => p.picId === claimingPicId) || state.pics[0];
+
+      const btn = document.getElementById('confirmAcceptBtn');
+      btn.disabled = true;
+
+      try {
+        if (state.mode === 'live') {
+          if (isOpenPool) {
+            await postToAppsScript({
+              action: 'claimAndAccept',
+              sessionId: session.sessionId,
+              picId: picObj.picId,
+              chosenSlot,
+              personalNote
+            });
+          } else {
+            await postToAppsScript({
+              action: 'acceptRequest',
+              sessionId: session.sessionId,
+              chosenSlot,
+              personalNote
+            });
+          }
+        }
+      } catch (err) {
+        showLiveErrorBanner(`Confirmed in view, but Live Apps Script POST failed (${err.message}).`);
+      } finally {
+        btn.disabled = false;
+      }
+
+      session.status = 'Confirmed';
+      session.assignedPicId = picObj.picId;
+      session.assignedPicName = picObj.name;
+      session.confirmedSlot = chosenSlot;
+      picObj.weeklyConfirmedCount = Number(picObj.weeklyConfirmedCount || 0) + 1;
+
+      closeAcceptModal();
+      updateHeaderBadges();
+      renderPicWorkspaceView();
+      showToast(`Confirmed ${session.employeeName} with ${picObj.name} (${chosenSlot}).`);
+    }
+
+    function openProposeModal(sessionId) {
+      const session = state.sessions.find(s => s.sessionId === sessionId);
+      if (!session) return;
+      state.proposeModalSessionId = sessionId;
+
+      const mins = inferDurationMinutes(session.optionA);
+      document.getElementById('proposeSubtitle').textContent = `For ${session.employeeName} (${mins}-min session)`;
+      document.getElementById('proposeSlot1').value = buildSlotWindow(getFutureIsoDate(2), '10:30', mins);
+      document.getElementById('proposeSlot2').value = buildSlotWindow(getFutureIsoDate(3), '15:00', mins);
+
+      document.getElementById('proposeModal').classList.remove('hidden');
+      document.getElementById('proposeModal').classList.add('flex');
+    }
+
+    function closeProposeModal() {
+      state.proposeModalSessionId = null;
+      document.getElementById('proposeModal').classList.add('hidden');
+      document.getElementById('proposeModal').classList.remove('flex');
+    }
+
+    async function submitProposeAlternatives(e) {
+      e.preventDefault();
+      const session = state.sessions.find(s => s.sessionId === state.proposeModalSessionId);
+      if (!session) return;
+
+      const slot1 = document.getElementById('proposeSlot1').value.trim();
+      const slot2 = document.getElementById('proposeSlot2').value.trim();
+      const message = document.getElementById('proposeMessage').value.trim();
+      const proposedSlots = [slot1, slot2].filter(Boolean);
+
+      const btn = document.getElementById('submitProposeBtn');
+      btn.disabled = true;
+
+      try {
+        if (state.mode === 'live') {
+          await postToAppsScript({
+            action: 'proposeAlternative',
+            sessionId: session.sessionId,
+            proposedSlots,
+            message
+          });
+        }
+      } catch (err) {
+        showLiveErrorBanner(`Updated locally, but Live proposeAlternative failed (${err.message}).`);
+      } finally {
+        btn.disabled = false;
+      }
+
+      session.status = 'Reschedule Proposed';
+      closeProposeModal();
+      updateHeaderBadges();
+      renderPicWorkspaceView();
+      showToast(`Sent alternative times to ${session.employeeName}.`);
+    }
+
+    /* ========================================================= */
+    /* TEAM & PIC MANAGER (TOGGLE ACTIVE, CAP & ADD NEW PIC)     */
+    /* ========================================================= */
+
+    function renderPicRosterList() {
+      const container = document.getElementById('picRosterList');
+      container.innerHTML = state.pics.map(pic => `
+        <div class="rounded-[16px] bg-linen border border-oatBorder p-4 flex flex-col justify-between gap-3 text-xs">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <strong class="text-sm text-ink">${escapeHtml(pic.name)}</strong>
+                <span class="font-mono text-muted">(${escapeHtml(pic.picId)})</span>
+              </div>
+              <div class="text-muted mt-0.5">${escapeHtml(pic.role)}</div>
+              <div class="text-muted mt-0.5">${escapeHtml(pic.email)} • ${escapeHtml(pic.locationOrMeet)}</div>
+            </div>
+
+            <span class="px-2.5 py-0.5 rounded-full font-bold border shrink-0 ${
+              pic.active
+                ? 'bg-sage-soft text-sage border-sage-line'
+                : 'bg-terracotta-soft text-terracotta border-terracotta-line'
+            }">
+              ${pic.active ? 'Active' : 'Paused'}
+            </span>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-oatBorder/80">
+            <div class="flex items-center gap-2">
+              <span class="text-muted">Weekly Cap:</span>
+              <input
+                type="number"
+                min="1"
+                max="20"
+                value="${pic.weeklyCap}"
+                onchange="updatePicCapOrStatus('${pic.picId}', ${pic.active}, this.value)"
+                class="w-16 rounded-[10px] bg-white border border-oatBorder px-2 py-1 font-semibold text-ink"
+              />
+              <span class="text-muted">(Load: <strong class="text-ink">${pic.weeklyConfirmedCount}</strong>/${pic.weeklyCap})</span>
+            </div>
+
+            <button
+              type="button"
+              onclick="updatePicCapOrStatus('${pic.picId}', ${!pic.active}, ${pic.weeklyCap})"
+              class="px-3 py-1.5 rounded-[12px] font-semibold border transition-colors cursor-pointer ${
+                pic.active
+                  ? 'bg-white hover:bg-terracotta-soft text-terracotta border-terracotta-line'
+                  : 'bg-sage hover:bg-sage-hover text-white border-sage'
+              }"
+            >
+              ${pic.active ? 'Pause Listener' : 'Activate Listener'}
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function updatePicCapOrStatus(picId, nextActive, nextCap) {
+      const pic = state.pics.find(p => p.picId === picId);
+      if (!pic) return;
+
+      const cleanActive = Boolean(nextActive);
+      const cleanCap = Math.max(1, Math.min(20, Number(nextCap) || 4));
+
+      if (state.mode === 'live') {
+        try {
+          await postToAppsScript({
+            action: 'togglePicActive',
+            picId,
+            active: cleanActive,
+            weeklyCap: cleanCap
+          });
+        } catch (err) {
+          showLiveErrorBanner(`Updated locally, but Live togglePicActive failed (${err.message}).`);
+        }
+      }
+
+      pic.active = cleanActive;
+      pic.weeklyCap = cleanCap;
+      renderPicWorkspaceView();
+      renderEmployeeBookingView();
+      showToast(`Updated ${pic.name}: ${cleanActive ? 'Active' : 'Paused'} (Cap ${cleanCap}/wk).`);
+    }
+
+    async function handleAddPicSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('newPicName').value.trim();
+      const role = document.getElementById('newPicRole').value.trim() || 'HR Listener';
+      const email = document.getElementById('newPicEmail').value.trim();
+      const calendarId = document.getElementById('newPicCalendarId').value.trim() || email;
+      const locationOrMeet = document.getElementById('newPicLocation').value.trim() || 'Google Meet / Quiet Room';
+      const weeklyCap = Math.max(1, Math.min(20, Number(document.getElementById('newPicWeeklyCap').value) || 4));
+      const active = document.getElementById('newPicActive').checked;
+
+      const btn = document.getElementById('saveNewPicBtn');
+      btn.disabled = true;
+
+      let picId = 'PIC-' + String(state.pics.length + 1).padStart(2, '0');
+
+      try {
+        if (state.mode === 'live') {
+          const data = await postToAppsScript({
+            action: 'addPic',
+            name,
+            role,
+            email,
+            calendarId,
+            locationOrMeet,
+            weeklyCap,
+            active
+          });
+          if (data && data.picId) picId = data.picId;
+        }
+      } catch (err) {
+        showLiveErrorBanner(`Added to view, but Live addPic failed (${err.message}).`);
+      } finally {
+        btn.disabled = false;
+      }
+
+      state.pics.push({
+        picId,
+        name,
+        role,
+        email,
+        calendarId,
+        locationOrMeet,
+        weeklyCap,
+        weeklyConfirmedCount: 0,
+        active
+      });
+
+      document.getElementById('addPicForm').reset();
+      document.getElementById('newPicWeeklyCap').value = 4;
+      document.getElementById('newPicActive').checked = true;
+
+      renderPicWorkspaceView();
+      renderEmployeeBookingView();
+      showToast(`Added ${name} (${picId}) to HR Listeners.`);
+    }
+
+    /* ========================================================= */
+    /* ESCAPING & BOOTSTRAP                                      */
+    /* ========================================================= */
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;');
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      initBookingDefaults();
+      updateConnectionStatusUI();
+      updateHeaderBadges();
+      switchView('employee');
+      if (state.mode === 'live' && state.apiUrl) {
+        await fetchBootstrapFromLive(true);
+      }
+    });
+  </script>
+</body>
+</html>
